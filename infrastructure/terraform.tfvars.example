@@ -1,0 +1,2 @@
+# Copy this file to terraform.tfvars or pass the value on the command line.
+budget_email = "you@example.com"
