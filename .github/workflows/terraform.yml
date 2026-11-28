@@ -72,6 +72,15 @@ jobs:
           echo "AWS_REGION: ${AWS_REGION}"
           echo "BUDGET_EMAIL is set; domain: ${EMAIL_DOMAIN}"
           echo "TF_VAR_budget_email is set: ${TF_VAR_budget_email:+yes}"
+
+      - name: Debug OIDC sub claim
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -r '.value')
+          echo "OIDC claims:"
+          echo "${TOKEN}" | cut -d'.' -f2 | base64 -d 2>/dev/null | jq '{sub, aud, iss}'
+
       - name: Authenticate to AWS with GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
