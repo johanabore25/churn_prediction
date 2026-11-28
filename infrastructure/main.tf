@@ -59,9 +59,9 @@ resource "random_id" "bucket_suffix" {
 }
 
 locals {
-  name_prefix   = lower(replace(var.project_name, "_", "-"))
-  bucket_suffix = random_id.bucket_suffix.hex
-  raw_bucket    = "${local.name_prefix}-raw-${local.bucket_suffix}"
+  name_prefix    = lower(replace(var.project_name, "_", "-"))
+  bucket_suffix  = random_id.bucket_suffix.hex
+  raw_bucket     = "${local.name_prefix}-raw-${local.bucket_suffix}"
   curated_bucket = "${local.name_prefix}-curated-${local.bucket_suffix}"
 }
 
@@ -112,8 +112,8 @@ resource "aws_budgets_budget" "monthly" {
 
 # Customer-managed encryption key used by both S3 data buckets.
 resource "aws_kms_key" "data" {
-  description            = "Customer-managed key for ${local.name_prefix} S3 data"
-  enable_key_rotation    = true
+  description              = "Customer-managed key for ${local.name_prefix} S3 data"
+  enable_key_rotation      = true
   deletion_window_in_days = 30
 }
 
