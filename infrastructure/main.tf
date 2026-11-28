@@ -2,6 +2,15 @@
 terraform {
   required_version = ">= 1.5.0"
 
+  # Store Terraform state centrally so GitHub Actions runs share one state file.
+  backend "s3" {
+    bucket         = "churn-prediction-tfstate-857109627326"
+    key            = "churn-prediction/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "churn-prediction-tfstate-lock"
+    encrypt        = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"

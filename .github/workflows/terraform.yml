@@ -90,6 +90,15 @@ jobs:
         run: aws sts get-caller-identity
       - name: Terraform init
         run: terraform init
+      - name: Import existing S3 buckets into Terraform state
+        run: |
+          set -euo pipefail
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket.raw'; then
+            terraform import aws_s3_bucket.raw churn-prediction-raw-a1b9b97e
+          fi
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket.curated'; then
+            terraform import aws_s3_bucket.curated churn-prediction-curated-a1b9b97e
+          fi
       - name: Terraform plan
         run: terraform plan -input=false
       - name: Terraform apply
