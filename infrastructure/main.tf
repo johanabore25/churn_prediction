@@ -112,8 +112,8 @@ resource "aws_budgets_budget" "monthly" {
 
 # Customer-managed encryption key used by both S3 data buckets.
 resource "aws_kms_key" "data" {
-  description              = "Customer-managed key for ${local.name_prefix} S3 data"
-  enable_key_rotation      = true
+  description             = "Customer-managed key for ${local.name_prefix} S3 data"
+  enable_key_rotation     = true
   deletion_window_in_days = 30
 }
 
@@ -239,8 +239,8 @@ resource "aws_iam_role" "pipeline" {
 data "aws_iam_policy_document" "pipeline_permissions" {
   # List objects at the bucket level.
   statement {
-    effect    = "Allow"
-    actions   = ["s3:ListBucket"]
+    effect  = "Allow"
+    actions = ["s3:ListBucket"]
     resources = [
       aws_s3_bucket.raw.arn,
       aws_s3_bucket.curated.arn,
@@ -249,8 +249,8 @@ data "aws_iam_policy_document" "pipeline_permissions" {
 
   # Read, write, and delete objects inside either bucket.
   statement {
-    effect    = "Allow"
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    effect  = "Allow"
+    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = [
       "${aws_s3_bucket.raw.arn}/*",
       "${aws_s3_bucket.curated.arn}/*",
