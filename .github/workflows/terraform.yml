@@ -1,81 +1,83 @@
 name: Terraform Week 1
 
 on:
-  pull_request:
-    paths:
-      - "infrastructure/**"
-      - ".github/workflows/terraform.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "infrastructure/**"
-      - ".github/workflows/terraform.yml"
+    pull_request:
+        paths:
+            - "infrastructure/**"
+            - ".github/workflows/terraform.yml"
+    push:
+        branches:
+            - main
+        paths:
+            - "infrastructure/**"
+            - ".github/workflows/terraform.yml"
 
 permissions:
-  contents: read
+    contents: read
+    id-token: write
 
 env:
-  TF_IN_AUTOMATION: true
-  TF_INPUT: false
-  TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
+    TF_IN_AUTOMATION: true
+    TF_INPUT: false
+    TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
 
 jobs:
-  terraform-check:
-    name: Terraform checks
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: infrastructure
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+    terraform-check:
+        name: Terraform checks
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: infrastructure
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
 
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
+            - name: Set up Terraform
+              uses: hashicorp/setup-terraform@v3
 
-      - name: Terraform format check
-        run: terraform fmt -check -recursive
+            - name: Terraform format check
+              run: terraform fmt -check -recursive
 
-      - name: Terraform init
-        run: terraform init -backend=false
+            - name: Terraform init
+              run: terraform init -backend=false
 
-      - name: Terraform validate
-        run: terraform validate
+            - name: Terraform validate
+              run: terraform validate
 
-  terraform-deploy:
-    name: Terraform plan and apply
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: terraform-check
-    runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      contents: read
-      id-token: write
-    defaults:
-      run:
-        working-directory: infrastructure
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+    terraform-deploy:
+        name: Terraform plan and apply
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        needs: terraform-check
+        runs-on: ubuntu-latest
+        environment: production
+        permissions:
+            contents: read
+            id-token: write
+        defaults:
+            run:
+                working-directory: infrastructure
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
 
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
+            - name: Set up Terraform
+              uses: hashicorp/setup-terraform@v3
 
-      - name: Authenticate to AWS with GitHub OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+            - name: Authenticate to AWS with GitHub OIDC
+              uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+                  aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Verify AWS identity
-        run: aws sts get-caller-identity
+            - name: Verify AWS identity
+              run: aws sts get-caller-identity
 
-      - name: Terraform init
-        run: terraform init
+            - name: Terraform init
+              run: terraform init
 
-      - name: Terraform plan
-        run: terraform plan -input=false
+            - name: Terraform plan
+              run: terraform plan -input=false
 
-      - name: Terraform apply
-        run: terraform apply -input=false -auto-approve
+            - name: Terraform apply
+              run: terraform apply -input=false -auto-approve
+
