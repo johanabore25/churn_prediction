@@ -239,8 +239,8 @@ resource "aws_iam_role" "pipeline" {
 data "aws_iam_policy_document" "pipeline_permissions" {
   # List objects at the bucket level.
   statement {
-    effect = "Allow"
-    actions = ["s3:ListBucket"]
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
     resources = [
       aws_s3_bucket.raw.arn,
       aws_s3_bucket.curated.arn,
@@ -249,8 +249,8 @@ data "aws_iam_policy_document" "pipeline_permissions" {
 
   # Read, write, and delete objects inside either bucket.
   statement {
-    effect = "Allow"
-    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    effect    = "Allow"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = [
       "${aws_s3_bucket.raw.arn}/*",
       "${aws_s3_bucket.curated.arn}/*",
@@ -259,8 +259,8 @@ data "aws_iam_policy_document" "pipeline_permissions" {
 
   # Permit KMS operations needed to read and write SSE-KMS objects.
   statement {
-    effect = "Allow"
-    actions = ["kms:Decrypt", "kms:GenerateDataKey"]
+    effect    = "Allow"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [aws_kms_key.data.arn]
   }
 }
