@@ -1,83 +1,87 @@
 name: Terraform Week 1
 
 on:
-    pull_request:
-        paths:
-            - "infrastructure/**"
-            - ".github/workflows/terraform.yml"
-    push:
-        branches:
-            - main
-        paths:
-            - "infrastructure/**"
-            - ".github/workflows/terraform.yml"
+  pull_request:
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "infrastructure/**"
+      - ".github/workflows/terraform.yml"
 
 permissions:
-    contents: read
-    id-token: write
+  contents: read
 
 env:
-    TF_IN_AUTOMATION: true
-    TF_INPUT: false
-    TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
+  TF_IN_AUTOMATION: true
+  TF_INPUT: false
+  TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
 
 jobs:
-    terraform-check:
-        name: Terraform checks
-        runs-on: ubuntu-latest
-        defaults:
-            run:
-                working-directory: infrastructure
-        steps:
-            - name: Check out repository
-              uses: actions/checkout@v4
+  terraform-check:
+    name: Terraform checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+      - name: Terraform format check
+        run: terraform fmt -check -recursive
+      - name: Terraform init
+        run: terraform init -backend=false
+      - name: Terraform validate
+        run: terraform validate
 
-            - name: Set up Terraform
-              uses: hashicorp/setup-terraform@v3
-
-            - name: Terraform format check
-              run: terraform fmt -check -recursive
-
-            - name: Terraform init
-              run: terraform init -backend=false
-
-            - name: Terraform validate
-              run: terraform validate
-
-    terraform-deploy:
-        name: Terraform plan and apply
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        needs: terraform-check
-        runs-on: ubuntu-latest
-        environment: production
-        permissions:
-            contents: read
-            id-token: write
-        defaults:
-            run:
-                working-directory: infrastructure
-        steps:
-            - name: Check out repository
-              uses: actions/checkout@v4
-
-            - name: Set up Terraform
-              uses: hashicorp/setup-terraform@v3
-
-            - name: Authenticate to AWS with GitHub OIDC
-              uses: aws-actions/configure-aws-credentials@v4
-              with:
-                  role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-                  aws-region: ${{ vars.AWS_REGION }}
-
-            - name: Verify AWS identity
-              run: aws sts get-caller-identity
-
-            - name: Terraform init
-              run: terraform init
-
-            - name: Terraform plan
-              run: terraform plan -input=false
-
-            - name: Terraform apply
-              run: terraform apply -input=false -auto-approve
-
+  terraform-deploy:
+    name: Terraform plan and apply
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: terraform-check
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infrastructure
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+      - name: Verify deployment variables
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          BUDGET_EMAIL: ${{ vars.BUDGET_EMAIL }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${AWS_ROLE_ARN}" ]]; then echo "AWS_ROLE_ARN is missing"; exit 1; fi
+          if [[ -z "${AWS_REGION}" ]]; then echo "AWS_REGION is missing"; exit 1; fi
+          if [[ -z "${BUDGET_EMAIL}" ]]; then echo "BUDGET_EMAIL is missing"; exit 1; fi
+          ROLE_NAME="${AWS_ROLE_ARN##*/}"
+          EMAIL_DOMAIN="${BUDGET_EMAIL#*@}"
+          echo "AWS_ROLE_ARN is set; role name: ${ROLE_NAME}"
+          echo "AWS_REGION: ${AWS_REGION}"
+          echo "BUDGET_EMAIL is set; domain: ${EMAIL_DOMAIN}"
+          echo "TF_VAR_budget_email is set: ${TF_VAR_budget_email:+yes}"
+      - name: Authenticate to AWS with GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+      - name: Terraform init
+        run: terraform init
+      - name: Terraform plan
+        run: terraform plan -input=false
+      - name: Terraform apply
+        run: terraform apply -input=false -auto-approve
