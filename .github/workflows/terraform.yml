@@ -137,12 +137,16 @@ jobs:
             terraform import aws_s3_bucket_public_access_block.curated churn-prediction-curated-a1b9b97e
           fi
 
-          if ! grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.raw' <<< "${STATE_LIST}"; then
-            terraform import aws_s3_bucket_server_side_encryption_configuration.raw churn-prediction-raw-a1b9b97e
+          if aws s3api get-bucket-encryption --bucket churn-prediction-raw-a1b9b97e >/dev/null 2>&1; then
+            if ! grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.raw' <<< "${STATE_LIST}"; then
+              terraform import aws_s3_bucket_server_side_encryption_configuration.raw churn-prediction-raw-a1b9b97e
+            fi
           fi
 
-          if ! grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.curated' <<< "${STATE_LIST}"; then
-            terraform import aws_s3_bucket_server_side_encryption_configuration.curated churn-prediction-curated-a1b9b97e
+          if aws s3api get-bucket-encryption --bucket churn-prediction-curated-a1b9b97e >/dev/null 2>&1; then
+            if ! grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.curated' <<< "${STATE_LIST}"; then
+              terraform import aws_s3_bucket_server_side_encryption_configuration.curated churn-prediction-curated-a1b9b97e
+            fi
           fi
 
           if ! grep -Fxq 'aws_s3_bucket_versioning.curated' <<< "${STATE_LIST}"; then
