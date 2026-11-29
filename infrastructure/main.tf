@@ -268,8 +268,8 @@ data "aws_iam_policy_document" "pipeline_permissions" {
 
   # Permit KMS operations needed to read and write SSE-KMS objects.
   statement {
-    effect    = "Allow"
-    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    effect  = "Allow"
+    actions = ["kms:Decrypt", "kms:GenerateDataKey"]
     # Use a wildcard here so bootstrap imports can run before the KMS key is in state.
     resources = ["*"]
   }
