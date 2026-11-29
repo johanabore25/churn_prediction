@@ -99,6 +99,54 @@ jobs:
           if ! terraform state list | grep -Fxq 'aws_s3_bucket.curated'; then
             terraform import aws_s3_bucket.curated churn-prediction-curated-a1b9b97e
           fi
+
+      - name: Import existing Week 1 resources into Terraform state
+        run: |
+          set -euo pipefail
+
+          if ! terraform state list | grep -Fxq 'aws_budgets_budget.monthly'; then
+            terraform import aws_budgets_budget.monthly churn-prediction-monthly
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_kms_key.data'; then
+            terraform import aws_kms_key.data 6a18e0e1-46eb-42be-95b3-f1577e5e6949
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_iam_role.pipeline'; then
+            terraform import aws_iam_role.pipeline churn-prediction-pipeline
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_kms_alias.data'; then
+            terraform import aws_kms_alias.data alias/churn-prediction-data
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_iam_role_policy.pipeline'; then
+            terraform import aws_iam_role_policy.pipeline churn-prediction-pipeline:churn-prediction-pipeline-s3-kms
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_public_access_block.raw'; then
+            terraform import aws_s3_bucket_public_access_block.raw churn-prediction-raw-a1b9b97e
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_public_access_block.curated'; then
+            terraform import aws_s3_bucket_public_access_block.curated churn-prediction-curated-a1b9b97e
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.raw'; then
+            terraform import aws_s3_bucket_server_side_encryption_configuration.raw churn-prediction-raw-a1b9b97e
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_server_side_encryption_configuration.curated'; then
+            terraform import aws_s3_bucket_server_side_encryption_configuration.curated churn-prediction-curated-a1b9b97e
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_versioning.curated'; then
+            terraform import aws_s3_bucket_versioning.curated churn-prediction-curated-a1b9b97e
+          fi
+
+          if ! terraform state list | grep -Fxq 'aws_s3_bucket_lifecycle_configuration.raw'; then
+            terraform import aws_s3_bucket_lifecycle_configuration.raw churn-prediction-raw-a1b9b97e
+          fi
       - name: Terraform plan
         run: terraform plan -input=false
       - name: Terraform apply
