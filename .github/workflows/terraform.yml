@@ -117,8 +117,10 @@ jobs:
             terraform import aws_iam_role.pipeline churn-prediction-pipeline
           fi
 
-          if ! grep -Fxq 'aws_kms_alias.data' <<< "${STATE_LIST}"; then
-            terraform import aws_kms_alias.data alias/churn-prediction-data
+          if aws kms describe-key --key-id alias/churn-prediction-data >/dev/null 2>&1; then
+            if ! grep -Fxq 'aws_kms_alias.data' <<< "${STATE_LIST}"; then
+              terraform import aws_kms_alias.data alias/churn-prediction-data
+            fi
           fi
 
           if ! grep -Fxq 'aws_iam_role_policy.pipeline' <<< "${STATE_LIST}"; then
