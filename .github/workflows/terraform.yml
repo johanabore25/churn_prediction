@@ -123,8 +123,10 @@ jobs:
             fi
           fi
 
-          if ! grep -Fxq 'aws_iam_role_policy.pipeline' <<< "${STATE_LIST}"; then
-            terraform import aws_iam_role_policy.pipeline churn-prediction-pipeline:churn-prediction-pipeline-s3-kms
+          if aws iam get-role-policy --role-name churn-prediction-pipeline --policy-name churn-prediction-pipeline-s3-kms >/dev/null 2>&1; then
+            if ! grep -Fxq 'aws_iam_role_policy.pipeline' <<< "${STATE_LIST}"; then
+              terraform import aws_iam_role_policy.pipeline churn-prediction-pipeline:churn-prediction-pipeline-s3-kms
+            fi
           fi
 
           if ! grep -Fxq 'aws_s3_bucket_public_access_block.raw' <<< "${STATE_LIST}"; then
