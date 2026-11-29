@@ -270,7 +270,8 @@ data "aws_iam_policy_document" "pipeline_permissions" {
   statement {
     effect    = "Allow"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
-    resources = [aws_kms_key.data.arn]
+    # Use a wildcard here so bootstrap imports can run before the KMS key is in state.
+    resources = ["*"]
   }
 }
 
